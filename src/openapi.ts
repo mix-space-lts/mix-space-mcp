@@ -37,12 +37,50 @@ function errorResponse(description: string): JsonObject {
   }
 }
 
-const pageParam = { $ref: "#/components/parameters/Page" }
-const sizeParam = { $ref: "#/components/parameters/Size" }
-const idParam = { $ref: "#/components/parameters/Id" }
-const slugParam = { $ref: "#/components/parameters/Slug" }
-const categoryParam = { $ref: "#/components/parameters/Category" }
-const keywordParam = { $ref: "#/components/parameters/Keyword" }
+// Parameters are inlined on purpose: some OpenAPI-to-tool converters (for
+// example OpenWebUI) only read parameters written directly on the operation
+// and silently drop $ref entries from components.parameters. Inlining keeps
+// every operation's parameters visible to those clients.
+const pageParam = {
+  name: "page",
+  in: "query",
+  description: "Page number (default 1)",
+  schema: { type: "integer", minimum: 1 },
+}
+const sizeParam = {
+  name: "size",
+  in: "query",
+  description: "Items per page (default 20, max 50)",
+  schema: { type: "integer", minimum: 1, maximum: 50 },
+}
+const idParam = {
+  name: "id",
+  in: "path",
+  required: true,
+  description: "Document id",
+  schema: { type: "string" },
+}
+const slugParam = {
+  name: "slug",
+  in: "path",
+  required: true,
+  description: "Resource slug",
+  schema: { type: "string" },
+}
+const categoryParam = {
+  name: "category",
+  in: "path",
+  required: true,
+  description: "Category slug",
+  schema: { type: "string" },
+}
+const keywordParam = {
+  name: "keyword",
+  in: "query",
+  required: true,
+  description: "Search keyword",
+  schema: { type: "string", minLength: 1 },
+}
 
 const notFound = { "404": errorResponse("Upstream resource not found") }
 const badGateway = {
@@ -244,50 +282,6 @@ export function buildOpenApiDocument(): JsonObject {
       },
       "/api/comments/{id}": {
         get: detailOperation("comments", "getComment", "Get a single comment by its id", [idParam]),
-      },
-    },
-    components: {
-      parameters: {
-        Page: {
-          name: "page",
-          in: "query",
-          description: "Page number (default 1)",
-          schema: { type: "integer", minimum: 1 },
-        },
-        Size: {
-          name: "size",
-          in: "query",
-          description: "Items per page (default 20, max 50)",
-          schema: { type: "integer", minimum: 1, maximum: 50 },
-        },
-        Id: {
-          name: "id",
-          in: "path",
-          required: true,
-          description: "Document id",
-          schema: { type: "string" },
-        },
-        Slug: {
-          name: "slug",
-          in: "path",
-          required: true,
-          description: "Resource slug",
-          schema: { type: "string" },
-        },
-        Category: {
-          name: "category",
-          in: "path",
-          required: true,
-          description: "Category slug",
-          schema: { type: "string" },
-        },
-        Keyword: {
-          name: "keyword",
-          in: "query",
-          required: true,
-          description: "Search keyword",
-          schema: { type: "string", minLength: 1 },
-        },
       },
     },
   }
